@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - MarketSignal.ai</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f35;
+            --bg-card-hover: #1f2640;
+            --accent-primary: #00ff88;
+            --accent-secondary: #00d4ff;
+            --accent-danger: #ff3366;
+            --accent-warning: #ffcc00;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --border-color: #2d3548;
+            --glow-green: rgba(0, 255, 136, 0.3);
+            --glow-blue: rgba(0, 212, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--glow-green);
+        }
+
+        .logo-text .ai {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--accent-primary);
+        }
+
+        nav a.active {
+            color: var(--text-primary);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-primary);
+        }
+
+        /* Portfolio Summary */
+        .portfolio-summary {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1a2540 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portfolio-summary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .portfolio-value {
+            flex: 1;
+        }
+
+        .value-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .value-amount {
+            font-size: 48px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 8px;
+        }
+
+        .value-change {
+            font-size: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-primary);
+        }
+
+        .value-change.negative {
+            color: var(--accent-danger);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--glow-green);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--glow-green);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Performance Charts */
+        .performance-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-control-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .chart-control-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .chart-control-btn.active {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Holdings Table */
+        .holdings-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .holdings-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        .holdings-table thead {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .holdings-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .holdings-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+        }
+
+        .holdings-table tbody tr {
+            transition: all 0.3s;
+        }
+
+        .holdings-table tbody tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stock-symbol {
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .stock-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .price-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .change-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .change-cell.positive {
+            color: var(--accent-primary);
+        }
+
+        .change-cell.negative {
+            color: var(--accent-danger);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-icon:hover {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-primary);
+        }
+
+        /* Allocation Chart */
+        .allocation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .allocation-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .allocation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .allocation-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .allocation-percent {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .allocation-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .allocation-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        /* Transaction History */
+        .transactions-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .transaction-item:hover {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: var(--accent-primary);
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .transaction-type {
+            width: 60px;
+            padding: 6px 12px;
+            background: rgba(0, 255, 136, 0.15);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .transaction-type.sell {
+            background: rgba(255, 51, 102, 0.15);
+            color: var(--accent-danger);
+        }
+
+        .transaction-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .transaction-stock {
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        /* Watchlist */
+        .watchlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .watchlist-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .watchlist-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .watchlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .watchlist-stock {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .watchlist-company {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .watchlist-price {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .watchlist-change {
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mini-chart {
+            height: 60px;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .performance-section {
+                grid-template-columns: 1fr;
+            }
+
+            .holdings-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-input, .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">M</div>
+                <div class="logo-text">
+                    MarketSignal<span class="ai">.ai</span>
+                </div>
+            </div>
+            <nav>
+                <a href="market-dashboard.html">Dashboard</a>
+                <a href="market-analysis.html">Market Analysis</a>
+                <a href="#" class="active">Portfolio</a>
+            </nav>
+        </header>
+
+        <!-- Portfolio Summary -->
+        <div class="portfolio-summary">
+            <div class="summary-header">
+                <div class="portfolio-value">
+                    <div class="value-label">Total Portfolio Value</div>
+                    <div class="value-amount">₹45,67,890</div>
+                    <div class="value-change">+₹1,23,456 (+2.78%) Today</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn primary">+ Add Position</button>
+                    <button class="action-btn secondary">⚙️ Settings</button>
+                </div>
+            </div>
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Invested</div>
+                    <div class="stat-value">₹42,34,567</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Returns</div>
+                    <div class="stat-value" style="color: var(--accent-primary);">₹3,33,323</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Return %</div>
+                    <div class="stat-value" style="color: var(--accent-primary);">+7.87%</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Day's P&L</div>
+                    <div class="stat-value" style="color: var(--accent-primary);">+₹1,23,456</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Charts -->
+        <div class="performance-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2 class="chart-title">Portfolio Performance</h2>
+                    <div class="chart-controls">
+                        <button class="chart-control-btn">1M</button>
+                        <button class="chart-control-btn">3M</button>
+                        <button class="chart-control-btn active">6M</button>
+                        <button class="chart-control-btn">1Y</button>
+                        <button class="chart-control-btn">ALL</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2 class="chart-title">Asset Allocation</h2>
+                </div>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="allocationChart"></canvas>
+                </div>
+                <div class="allocation-list">
+                    <div class="allocation-item">
+                        <div class="allocation-header">
+                            <span class="allocation-name">Equity</span>
+                            <span class="allocation-percent" style="color: #00ff88;">65%</span>
+                        </div>
+                        <div class="allocation-bar">
+                            <div class="allocation-fill" style="width: 65%; background: #00ff88;"></div>
+                        </div>
+                    </div>
+                    <div class="allocation-item">
+                        <div class="allocation-header">
+                            <span class="allocation-name">Debt</span>
+                            <span class="allocation-percent" style="color: #00d4ff;">25%</span>
+                        </div>
+                        <div class="allocation-bar">
+                            <div class="allocation-fill" style="width: 25%; background: #00d4ff;"></div>
+                        </div>
+                    </div>
+                    <div class="allocation-item">
+                        <div class="allocation-header">
+                            <span class="allocation-name">Gold</span>
+                            <span class="allocation-percent" style="color: #ffcc00;">10%</span>
+                        </div>
+                        <div class="allocation-bar">
+                            <div class="allocation-fill" style="width: 10%; background: #ffcc00;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Holdings Table -->
+        <div class="holdings-section">
+            <div class="section-header">
+                <h2 class="section-title">Your Holdings</h2>
+                <div class="search-filter">
+                    <input type="text" class="search-input" placeholder="Search stocks...">
+                    <select class="filter-select">
+                        <option>All Sectors</option>
+                        <option>Technology</option>
+                        <option>Banking</option>
+                        <option>Healthcare</option>
+                        <option>Energy</option>
+                    </select>
+                </div>
+            </div>
+            <table class="holdings-table">
+                <thead>
+                    <tr>
+                        <th>Stock</th>
+                        <th>Qty</th>
+                        <th>Avg. Price</th>
+                        <th>LTP</th>
+                        <th>P&L</th>
+                        <th>Change %</th>
+                        <th>Current Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">RELIANCE</span>
+                                <span class="stock-name">Reliance Industries</span>
+                            </div>
+                        </td>
+                        <td>50</td>
+                        <td class="price-cell">₹2,345</td>
+                        <td class="price-cell">₹2,567</td>
+                        <td class="change-cell positive">+₹11,100</td>
+                        <td class="change-cell positive">+9.47%</td>
+                        <td class="price-cell">₹1,28,350</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon" title="Buy more">+</div>
+                                <div class="action-icon" title="Sell">−</div>
+                                <div class="action-icon" title="Details">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">TCS</span>
+                                <span class="stock-name">Tata Consultancy Services</span>
+                            </div>
+                        </td>
+                        <td>30</td>
+                        <td class="price-cell">₹3,456</td>
+                        <td class="price-cell">₹3,789</td>
+                        <td class="change-cell positive">+₹9,990</td>
+                        <td class="change-cell positive">+9.63%</td>
+                        <td class="price-cell">₹1,13,670</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon">+</div>
+                                <div class="action-icon">−</div>
+                                <div class="action-icon">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">INFY</span>
+                                <span class="stock-name">Infosys Limited</span>
+                            </div>
+                        </td>
+                        <td>40</td>
+                        <td class="price-cell">₹1,567</td>
+                        <td class="price-cell">₹1,623</td>
+                        <td class="change-cell positive">+₹2,240</td>
+                        <td class="change-cell positive">+3.57%</td>
+                        <td class="price-cell">₹64,920</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon">+</div>
+                                <div class="action-icon">−</div>
+                                <div class="action-icon">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">HDFCBANK</span>
+                                <span class="stock-name">HDFC Bank</span>
+                            </div>
+                        </td>
+                        <td>60</td>
+                        <td class="price-cell">₹1,678</td>
+                        <td class="price-cell">₹1,645</td>
+                        <td class="change-cell negative">−₹1,980</td>
+                        <td class="change-cell negative">−1.97%</td>
+                        <td class="price-cell">₹98,700</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon">+</div>
+                                <div class="action-icon">−</div>
+                                <div class="action-icon">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">WIPRO</span>
+                                <span class="stock-name">Wipro Limited</span>
+                            </div>
+                        </td>
+                        <td>80</td>
+                        <td class="price-cell">₹456</td>
+                        <td class="price-cell">₹489</td>
+                        <td class="change-cell positive">+₹2,640</td>
+                        <td class="change-cell positive">+7.24%</td>
+                        <td class="price-cell">₹39,120</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon">+</div>
+                                <div class="action-icon">−</div>
+                                <div class="action-icon">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-symbol">ITC</span>
+                                <span class="stock-name">ITC Limited</span>
+                            </div>
+                        </td>
+                        <td>100</td>
+                        <td class="price-cell">₹389</td>
+                        <td class="price-cell">₹423</td>
+                        <td class="change-cell positive">+₹3,400</td>
+                        <td class="change-cell positive">+8.74%</td>
+                        <td class="price-cell">₹42,300</td>
+                        <td>
+                            <div class="action-cell">
+                                <div class="action-icon">+</div>
+                                <div class="action-icon">−</div>
+                                <div class="action-icon">→</div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="transactions-section">
+            <div class="section-header">
+                <h2 class="section-title">Recent Transactions</h2>
+                <button class="action-btn secondary" style="padding: 8px 16px; font-size: 12px;">View All</button>
+            </div>
+            <div class="transaction-list">
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-type">BUY</div>
+                        <div class="transaction-details">
+                            <div class="transaction-stock">RELIANCE × 10</div>
+                            <div class="transaction-date">Feb 06, 2026 • 10:30 AM</div>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">₹25,670</div>
+                </div>
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-type sell">SELL</div>
+                        <div class="transaction-details">
+                            <div class="transaction-stock">WIPRO × 20</div>
+                            <div class="transaction-date">Feb 05, 2026 • 2:15 PM</div>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">₹9,780</div>
+                </div>
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-type">BUY</div>
+                        <div class="transaction-details">
+                            <div class="transaction-stock">TCS × 5</div>
+                            <div class="transaction-date">Feb 04, 2026 • 11:45 AM</div>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">₹18,945</div>
+                </div>
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-type">BUY</div>
+                        <div class="transaction-details">
+                            <div class="transaction-stock">ITC × 50</div>
+                            <div class="transaction-date">Feb 03, 2026 • 9:30 AM</div>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">₹19,450</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watchlist -->
+        <div class="holdings-section">
+            <div class="section-header">
+                <h2 class="section-title">Your Watchlist</h2>
+                <button class="action-btn secondary" style="padding: 8px 16px; font-size: 12px;">+ Add Stock</button>
+            </div>
+            <div class="watchlist-grid">
+                <div class="watchlist-card">
+                    <div class="watchlist-header">
+                        <div>
+                            <div class="watchlist-stock">TATAMOTORS</div>
+                            <div class="watchlist-company">Tata Motors</div>
+                        </div>
+                    </div>
+                    <div class="watchlist-price">₹567.80</div>
+                    <div class="watchlist-change positive">+₹12.30 (+2.21%)</div>
+                    <div class="mini-chart">
+                        <canvas id="watchChart1"></canvas>
+                    </div>
+                </div>
+
+                <div class="watchlist-card">
+                    <div class="watchlist-header">
+                        <div>
+                            <div class="watchlist-stock">ASIANPAINT</div>
+                            <div class="watchlist-company">Asian Paints</div>
+                        </div>
+                    </div>
+                    <div class="watchlist-price">₹2,890.50</div>
+                    <div class="watchlist-change positive">+₹45.70 (+1.61%)</div>
+                    <div class="mini-chart">
+                        <canvas id="watchChart2"></canvas>
+                    </div>
+                </div>
+
+                <div class="watchlist-card">
+                    <div class="watchlist-header">
+                        <div>
+                            <div class="watchlist-stock">ADANIPORTS</div>
+                            <div class="watchlist-company">Adani Ports</div>
+                        </div>
+                    </div>
+                    <div class="watchlist-price">₹1,234.60</div>
+                    <div class="watchlist-change negative">−₹23.40 (−1.86%)</div>
+                    <div class="mini-chart">
+                        <canvas id="watchChart3"></canvas>
+                    </div>
+                </div>
+
+                <div class="watchlist-card">
+                    <div class="watchlist-header">
+                        <div>
+                            <div class="watchlist-stock">AXISBANK</div>
+                            <div class="watchlist-company">Axis Bank</div>
+                        </div>
+                    </div>
+                    <div class="watchlist-price">₹1,089.30</div>
+                    <div class="watchlist-change positive">+₹18.90 (+1.77%)</div>
+                    <div class="mini-chart">
+                        <canvas id="watchChart4"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.defaults.color = '#9ca3af';
+        Chart.defaults.borderColor = '#2d3548';
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+
+        // Generate portfolio data
+        function generatePortfolioData(days) {
+            const data = [];
+            let value = 4200000;
+            for (let i = 0; i < days; i++) {
+                value += (Math.random() - 0.4) * 50000;
+                data.push(value);
+            }
+            return data;
+        }
+
+        // Portfolio Performance Chart
+        const portfolioCtx = document.getElementById('portfolioChart').getContext('2d');
+        const portfolioData = generatePortfolioData(180);
+        
+        new Chart(portfolioCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 180}, (_, i) => `Day ${i + 1}`),
+                datasets: [{
+                    label: 'Portfolio Value',
+                    data: portfolioData,
+                    borderColor: '#00ff88',
+                    backgroundColor: (context) => {
+                        const ctx = context.chart.ctx;
+                        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                        gradient.addColorStop(0, 'rgba(0, 255, 136, 0.3)');
+                        gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+                        return gradient;
+                    },
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: '#00ff88',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1f35',
+                        borderColor: '#00ff88',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: (context) => `₹${(context.parsed.y / 100000).toFixed(2)}L`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxTicksLimit: 6 }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: {
+                            callback: (value) => '₹' + (value / 100000).toFixed(1) + 'L'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Asset Allocation Chart
+        const allocationCtx = document.getElementById('allocationChart').getContext('2d');
+        new Chart(allocationCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Equity', 'Debt', 'Gold'],
+                datasets: [{
+                    data: [65, 25, 10],
+                    backgroundColor: ['#00ff88', '#00d4ff', '#ffcc00'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1f35',
+                        borderColor: '#00ff88',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: (context) => `${context.label}: ${context.parsed}%`
+                        }
+                    }
+                }
+            }
+        });
+
+        // Watchlist Mini Charts
+        function createMiniChart(id, trend) {
+            const ctx = document.getElementById(id).getContext('2d');
+            const data = [];
+            let value = 100;
+            
+            for (let i = 0; i < 20; i++) {
+                value += (Math.random() - (trend === 'up' ? 0.4 : 0.6)) * 5;
+                data.push(value);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 20}, (_, i) => i),
+                    datasets: [{
+                        data: data,
+                        borderColor: trend === 'up' ? '#00ff88' : '#ff3366',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false }
+                    }
+                }
+            });
+        }
+
+        createMiniChart('watchChart1', 'up');
+        createMiniChart('watchChart2', 'up');
+        createMiniChart('watchChart3', 'down');
+        createMiniChart('watchChart4', 'up');
+    </script>
+</body>
+</html>
